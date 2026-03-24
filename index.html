@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Plan de Negocio Unidad 3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg: #1a0533;
+  --purple: #6c3fc5;
+  --pink: #e040fb;
+  --cyan: #00e5ff;
+  --yellow: #ffeb3b;
+  --green: #00e676;
+  --red: #ff1744;
+  --orange: #ff6d00;
+  --card: rgba(255,255,255,0.07);
+  --glass: rgba(255,255,255,0.05);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: #fff;
+}
+
+/* Animated BG */
+.bg-anim {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.25;
+  animation: blobMove 8s ease-in-out infinite alternate;
+}
+.blob1 { width:500px; height:500px; background:#6c3fc5; top:-100px; left:-100px; animation-delay:0s; }
+.blob2 { width:400px; height:400px; background:#e040fb; bottom:-80px; right:-80px; animation-delay:2s; }
+.blob3 { width:300px; height:300px; background:#00e5ff; top:40%; left:40%; animation-delay:4s; }
+@keyframes blobMove {
+  0%{transform:translate(0,0) scale(1);}
+  100%{transform:translate(40px,30px) scale(1.1);}
+}
+
+/* SCREENS */
+.screen { display:none; position:relative; z-index:1; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+
+/* ── HOME ── */
+#homeScreen { padding: 2rem; text-align: center; gap: 1.2rem; }
+
+.game-logo {
+  font-size: 5rem;
+  animation: pop 0.6s cubic-bezier(0.36,0.07,0.19,0.97) both;
+  filter: drop-shadow(0 0 30px rgba(224,64,251,0.6));
+}
+@keyframes pop { 0%{transform:scale(0) rotate(-10deg);} 80%{transform:scale(1.15) rotate(3deg);} 100%{transform:scale(1) rotate(0);} }
+
+.game-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2.2rem, 7vw, 3.8rem);
+  background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--pink) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  line-height: 1.1;
+}
+
+.game-subtitle {
+  font-size: 1rem; font-weight: 700;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 0.1em; text-transform: uppercase;
+}
+
+.stats-home {
+  display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; margin: 0.5rem 0;
+}
+.stat-pill {
+  background: var(--card); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px; padding: 0.5rem 1.2rem;
+  font-size: 0.85rem; font-weight: 700; color: rgba(255,255,255,0.7);
+}
+.stat-pill span { color: var(--cyan); }
+
+.mode-label {
+  font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.12em; color: rgba(255,255,255,0.5); margin-bottom: 0.3rem;
+}
+
+.modes {
+  display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;
+}
+.mode-btn {
+  background: var(--glass); border: 2px solid rgba(255,255,255,0.15);
+  border-radius: 16px; padding: 0.8rem 1.5rem;
+  font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 800;
+  color: #fff; cursor: pointer; transition: all 0.2s;
+}
+.mode-btn:hover { border-color: var(--cyan); background: rgba(0,229,255,0.1); transform: translateY(-2px); }
+.mode-btn.selected { border-color: var(--cyan); background: rgba(0,229,255,0.15); color: var(--cyan); }
+
+.btn-start {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.4rem; letter-spacing: 0.05em;
+  padding: 1rem 3rem; border-radius: 100px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  color: #fff;
+  box-shadow: 0 8px 32px rgba(224,64,251,0.4);
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+}
+.btn-start:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 40px rgba(224,64,251,0.55); }
+
+/* ── LIVES ── */
+.lives-display {
+  display: flex; gap: 0.4rem; align-items: center;
+}
+.heart { font-size: 1.4rem; transition: all 0.3s; }
+.heart.lost { opacity: 0.2; transform: scale(0.8); filter: grayscale(1); }
+
+/* ── GAME SCREEN ── */
+#gameScreen { padding: 0; justify-content: flex-start; }
+
+.game-header {
+  width: 100%; padding: 1rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(255,255,255,0.08);
+  flex-wrap: wrap; gap: 0.5rem;
+}
+
+.q-counter {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem; color: rgba(255,255,255,0.6);
+}
+.q-counter span { color: var(--cyan); font-size: 1.2rem; }
+
+.score-display {
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  background: linear-gradient(135deg, var(--yellow), var(--orange));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+/* Timer ring */
+.timer-wrap { position: relative; width: 52px; height: 52px; }
+.timer-svg { width:52px; height:52px; transform: rotate(-90deg); }
+.timer-track { fill:none; stroke:rgba(255,255,255,0.1); stroke-width:4; }
+.timer-ring { fill:none; stroke:var(--cyan); stroke-width:4; stroke-linecap:round;
+  stroke-dasharray: 138; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+.timer-num {
+  position: absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-family: 'Fredoka One', cursive; font-size: 1.1rem; color: #fff;
+}
+
+/* Category badge */
+.cat-badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px; padding: 0.3rem 1rem;
+  font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: rgba(255,255,255,0.6);
+  margin: 1rem auto 0; max-width: 90%;
+}
+
+/* Question box */
+.question-box {
+  width: 92%; max-width: 760px; margin: 0.8rem auto;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 24px; padding: 1.5rem 2rem;
+  text-align: center;
+  font-size: clamp(1rem, 2.8vw, 1.3rem);
+  font-weight: 800; line-height: 1.45;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+  min-height: 90px; display: flex; align-items: center; justify-content: center;
+}
+
+/* Answer grid */
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+  width: 92%; max-width: 760px;
+  margin: 0.5rem auto 1rem;
+}
+
+.answer-btn {
+  background: var(--answer-color, rgba(255,255,255,0.08));
+  border: 2px solid rgba(255,255,255,0.15);
+  border-radius: 18px;
+  padding: 1rem 1.2rem;
+  font-family: 'Nunito', sans-serif; font-size: clamp(0.82rem, 2vw, 1rem); font-weight: 800;
+  color: #fff; cursor: pointer;
+  transition: all 0.18s;
+  display: flex; align-items: center; gap: 0.7rem;
+  text-align: left; min-height: 64px;
+  position: relative; overflow: hidden;
+}
+.answer-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  border-color: rgba(255,255,255,0.4);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.answer-btn:disabled { cursor: default; }
+
+.answer-btn .letter {
+  min-width: 34px; height: 34px; border-radius: 10px;
+  background: rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Fredoka One', cursive; font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* Answer colors */
+.answer-btn.opt-0 { --answer-color: rgba(230,81,0,0.35); border-color: rgba(255,109,0,0.4); }
+.answer-btn.opt-0 .letter { background: #e65100; }
+.answer-btn.opt-1 { --answer-color: rgba(21,101,192,0.35); border-color: rgba(33,150,243,0.4); }
+.answer-btn.opt-1 .letter { background: #1565c0; }
+.answer-btn.opt-2 { --answer-color: rgba(123,31,162,0.35); border-color: rgba(186,104,200,0.4); }
+.answer-btn.opt-2 .letter { background: #7b1fa2; }
+.answer-btn.opt-3 { --answer-color: rgba(0,96,100,0.35); border-color: rgba(0,188,212,0.4); }
+.answer-btn.opt-3 .letter { background: #006064; }
+
+.answer-btn.correct {
+  background: rgba(0,230,118,0.3) !important;
+  border-color: var(--green) !important;
+  box-shadow: 0 0 30px rgba(0,230,118,0.35);
+  transform: scale(1.03);
+}
+.answer-btn.wrong {
+  background: rgba(255,23,68,0.3) !important;
+  border-color: var(--red) !important;
+  box-shadow: 0 0 20px rgba(255,23,68,0.25);
+}
+.answer-btn.dimmed { opacity: 0.35; }
+
+/* Explanation toast */
+.explanation {
+  width: 92%; max-width: 760px; margin: 0 auto 1rem;
+  background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 1rem 1.4rem;
+  font-size: 0.9rem; line-height: 1.6; color: rgba(255,255,255,0.85);
+  display: none;
+}
+.explanation.visible { display: block; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.explanation strong { color: var(--cyan); }
+
+.btn-next {
+  font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+  padding: 0.8rem 2.5rem; border-radius: 100px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  color: #fff; box-shadow: 0 6px 24px rgba(224,64,251,0.4);
+  transition: all 0.2s; margin-bottom: 1rem; display: none;
+}
+.btn-next.visible { display: inline-block; animation: slideUp 0.3s ease; }
+.btn-next:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(224,64,251,0.5); }
+
+/* Progress bar */
+.progress-bar {
+  width: 100%; height: 5px;
+  background: rgba(255,255,255,0.08);
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cyan), var(--pink));
+  transition: width 0.4s ease;
+}
+
+/* Streak badge */
+.streak-banner {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--yellow), var(--orange));
+  color: #1a0533; font-family: 'Fredoka One', cursive; font-size: 1.1rem;
+  padding: 0.5rem 1.5rem; border-radius: 100px;
+  box-shadow: 0 6px 24px rgba(255,109,0,0.5);
+  z-index: 100; display: none;
+  animation: popBounce 0.4s cubic-bezier(0.36,0.07,0.19,0.97);
+}
+@keyframes popBounce { 0%{transform:translateX(-50%) scale(0)} 70%{transform:translateX(-50%) scale(1.1)} 100%{transform:translateX(-50%) scale(1)} }
+
+/* ── RESULT SCREEN ── */
+#resultScreen { padding: 2rem; text-align: center; gap: 1.2rem; }
+
+.result-emoji { font-size: 5rem; animation: pop 0.5s both; }
+.result-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(2rem, 6vw, 3rem);
+  background: linear-gradient(135deg, var(--yellow), var(--pink));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.result-score {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(3rem, 10vw, 5rem);
+  color: var(--cyan);
+  text-shadow: 0 0 40px rgba(0,229,255,0.5);
+}
+.result-sub { font-size: 1rem; font-weight: 700; color: rgba(255,255,255,0.6); }
+
+.result-stats {
+  display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+}
+.rstat {
+  background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 0.8rem 1.4rem; min-width: 100px;
+}
+.rstat-num { font-family: 'Fredoka One', cursive; font-size: 2rem; }
+.rstat-lbl { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); }
+.rstat.cor .rstat-num { color: var(--green); }
+.rstat.wrg .rstat-num { color: var(--red); }
+.rstat.pts .rstat-num { color: var(--yellow); }
+
+.grade-bar-wrap { width: 100%; max-width: 400px; }
+.grade-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.5); margin-bottom: 0.4rem; }
+.grade-bar { height: 14px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+.grade-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--cyan)); border-radius: 100px; transition: width 1.2s ease; width: 0%; }
+
+.btn-replay {
+  font-family: 'Fredoka One', cursive; font-size: 1.2rem;
+  padding: 0.9rem 2.5rem; border-radius: 100px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--purple), var(--pink));
+  color: #fff; box-shadow: 0 8px 30px rgba(224,64,251,0.4);
+  transition: all 0.2s; margin-top: 0.5rem;
+}
+.btn-replay:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(224,64,251,0.55); }
+.btn-home-r {
+  font-family: 'Fredoka One', cursive; font-size: 1rem;
+  padding: 0.7rem 2rem; border-radius: 100px;
+  border: 2px solid rgba(255,255,255,0.2);
+  background: transparent; color: rgba(255,255,255,0.7);
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-home-r:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* Particles */
+.particle {
+  position: fixed; pointer-events: none; border-radius: 50%;
+  animation: fall 1.5s ease-out forwards; z-index: 200;
+}
+@keyframes fall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(200px) rotate(360deg)} }
+
+/* Confetti rain */
+.confetti-piece {
+  position: fixed; top: -10px; width: 10px; height: 14px;
+  border-radius: 2px; animation: confettiFall linear forwards;
+  pointer-events: none; z-index: 200;
+}
+@keyframes confettiFall { to{transform:translateY(110vh) rotate(720deg); opacity:0;} }
+
+@media(max-width:520px){
+  .answers-grid { grid-template-columns: 1fr; }
+  .question-box { padding: 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-anim">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="streak-banner" id="streakBanner"></div>
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="homeScreen">
+  <div class="game-logo">🧠</div>
+  <div class="game-title">Quiz Unidad 3</div>
+  <div class="game-subtitle">Plan de Negocio</div>
+
+  <div class="stats-home">
+    <div class="stat-pill"><span>40</span> preguntas</div>
+    <div class="stat-pill"><span>4</span> temas</div>
+    <div class="stat-pill"><span>3</span> vidas ❤️</div>
+  </div>
+
+  <div class="mode-label">Elige el modo</div>
+  <div class="modes">
+    <button class="mode-btn selected" data-mode="normal" onclick="selectMode(this,'normal')">⚡ Normal<br><small style="font-weight:600;opacity:0.6">20 seg / pregunta</small></button>
+    <button class="mode-btn" data-mode="rapido" onclick="selectMode(this,'rapido')">🔥 Rápido<br><small style="font-weight:600;opacity:0.6">10 seg / pregunta</small></button>
+    <button class="mode-btn" data-mode="zen" onclick="selectMode(this,'zen')">🧘 Sin tiempo<br><small style="font-weight:600;opacity:0.6">Relajado</small></button>
+  </div>
+
+  <button class="btn-start" onclick="startGame()">¡ Jugar !</button>
+</div>
+
+<!-- ══ GAME ══ -->
+<div class="screen" id="gameScreen">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="game-header">
+    <div class="q-counter">Pregunta <span id="qNum">1</span> / <span id="qTotal">20</span></div>
+    <div class="lives-display" id="livesDisplay"></div>
+    <div class="timer-wrap" id="timerWrap">
+      <svg class="timer-svg" viewBox="0 0 48 48">
+        <circle class="timer-track" cx="24" cy="24" r="22"/>
+        <circle class="timer-ring" id="timerRing" cx="24" cy="24" r="22"/>
+      </svg>
+      <div class="timer-num" id="timerNum">20</div>
+    </div>
+    <div class="score-display">⭐ <span id="scoreDisplay">0</span></div>
+  </div>
+
+  <div class="cat-badge" id="catBadge">categoria</div>
+  <div class="question-box" id="questionBox">cargando...</div>
+
+  <div class="answers-grid" id="answersGrid"></div>
+  <div class="explanation" id="explanation"></div>
+  <button class="btn-next" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div class="screen" id="resultScreen">
+  <div class="result-emoji" id="resultEmoji">🏆</div>
+  <div class="result-title" id="resultTitle">¡Increíble!</div>
+  <div class="result-score" id="resultScore">0</div>
+  <div class="result-sub" id="resultSub">puntos</div>
+
+  <div class="result-stats">
+    <div class="rstat cor"><div class="rstat-num" id="rCorrect">0</div><div class="rstat-lbl">Correctas</div></div>
+    <div class="rstat wrg"><div class="rstat-num" id="rWrong">0</div><div class="rstat-lbl">Falladas</div></div>
+    <div class="rstat pts"><div class="rstat-num" id="rStreak">0</div><div class="rstat-lbl">Racha máx.</div></div>
+  </div>
+
+  <div class="grade-bar-wrap">
+    <div class="grade-label" id="gradeLabel">Calificación</div>
+    <div class="grade-bar"><div class="grade-fill" id="gradeFill"></div></div>
+  </div>
+
+  <button class="btn-replay" onclick="startGame()">↺ Jugar de nuevo</button>
+  <button class="btn-home-r" onclick="goHome()">🏠 Inicio</button>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  QUESTION BANK
+// ══════════════════════════════════════
+const QUESTIONS = [
+  // DISEÑO ORGANIZACIONAL
+  { cat:"🏢 Diseño Org.", q:"¿Qué establece la estructura empresarial dentro de una empresa?",
+    opts:["Los puestos, niveles de autoridad y flujo de información","El capital inicial y los socios","El plan de marketing y ventas","Los proveedores y clientes"],
+    ans:0, exp:"La estructura empresarial define puestos de trabajo, departamentos, niveles de autoridad y cómo fluye la información entre áreas." },
+
+  { cat:"🏢 Diseño Org.", q:"¿Cuál estructura se recomienda más para pequeñas y medianas empresas?",
+    opts:["Matricial","Funcional","Jerárquica","Horizontal"],
+    ans:2, exp:"La estructura jerárquica es la más extendida en PyMEs porque es fácil de entender y la autoridad está claramente definida." },
+
+  { cat:"🏢 Diseño Org.", q:"¿Qué empresa es ejemplo de estructura organizativa FUNCIONAL?",
+    opts:["Nestlé","Coca-Cola","Amazon","Inditex"],
+    ans:2, exp:"Amazon es el ejemplo clásico de estructura funcional, dividida por áreas como logística, marketing, tecnología, etc." },
+
+  { cat:"🏢 Diseño Org.", q:"En la estructura MATRICIAL, ¿a cuántos jefes responde cada empleado?",
+    opts:["Solo a uno","A dos: el funcional y el de división/proyecto","A tres o más","A ninguno directamente"],
+    ans:1, exp:"En la estructura matricial cada persona responde a dos autoridades: la del departamento funcional y la del proyecto o división geográfica." },
+
+  { cat:"🏢 Diseño Org.", q:"¿Qué inconveniente tiene la estructura JERÁRQUICA?",
+    opts:["Demasiados jefes por área","Rigidez: los subordinados no tienen autonomía en decisiones","Dificultad para entender quién manda","Genera doble cadena de mando"],
+    ans:1, exp:"Su principal desventaja es la rigidez: las decisiones vienen siempre de arriba y los subordinados tienen poca autonomía." },
+
+  { cat:"🏢 Diseño Org.", q:"Nestlé es ejemplo de estructura...",
+    opts:["Jerárquica","Funcional","Divisional por productos","Matricial"],
+    ans:3, exp:"Nestlé tiene organización descentralizada por países y proyectos, con un líder responsable por equipo: eso es estructura matricial." },
+
+  { cat:"🏢 Diseño Org.", q:"¿Qué son las estructuras descentralizadas?",
+    opts:["Las que solo tienen un director general","Aquellas donde los cargos delegan responsabilidades en niveles intermedios o bajos","Las que eliminan todos los departamentos","Las que no tienen organigrama"],
+    ans:1, exp:"En las estructuras descentralizadas, los directivos delegan responsabilidades a mandos intermedios o inferiores." },
+
+  { cat:"🏢 Diseño Org.", q:"La estructura HORIZONTAL o jerarquía plana es preferida por...",
+    opts:["Grandes corporaciones multinacionales","Empresas del gobierno","Start-ups y empresas emergentes","Bancos y aseguradoras"],
+    ans:2, exp:"Las start-ups optan por estructura horizontal porque elimina mandos intermedios y da más autonomía a los empleados." },
+
+  { cat:"🏢 Diseño Org.", q:"¿Cuál estructura divide la empresa por zonas geográficas o tipo de clientes?",
+    opts:["Funcional","Matricial","Divisional","Lineal o staff"],
+    ans:2, exp:"La estructura divisional organiza la empresa por productos, zonas geográficas o tipo de clientes. Ejemplo: Coca-Cola por regiones." },
+
+  { cat:"🏢 Diseño Org.", q:"¿Para qué sirve un organigrama empresarial?",
+    opts:["Solo para mostrar el logo de la empresa","Visualizar la estructura, roles, jerarquías y líneas de comunicación","Calcular los sueldos del personal","Crear estrategias de marketing"],
+    ans:1, exp:"El organigrama es una representación gráfica que muestra roles, jerarquías y cómo se comunican los departamentos." },
+
+  // MISIÓN, VISIÓN Y VALORES
+  { cat:"🎯 Misión/Visión/Valores", q:"¿Cuál pregunta responde la MISIÓN de una empresa?",
+    opts:["¿Qué quiere ser en el futuro?","¿Cómo actúa éticamente?","¿Por qué existe y qué ofrece a la sociedad?","¿Cuánto dinero quiere ganar?"],
+    ans:2, exp:"La misión responde a '¿por qué existe la empresa?' y justifica su razón de ser en el presente." },
+
+  { cat:"🎯 Misión/Visión/Valores", q:"La VISIÓN de una empresa se enfoca en...",
+    opts:["El pasado y la historia","El presente operativo","El futuro: lo que quiere llegar a ser","Los valores éticos del equipo"],
+    ans:2, exp:"La visión es prospectiva: describe lo que la organización aspira a lograr o llegar a ser en el futuro." },
+
+  { cat:"🎯 Misión/Visión/Valores", q:"Los VALORES organizacionales son...",
+    opts:["Las metas financieras anuales","Los principios éticos que guían la conducta de la organización","Las reglas del reglamento interno","Los productos que vende la empresa"],
+    ans:1, exp:"Los valores son principios éticos y morales que condicionan el comportamiento de la empresa y de sus integrantes." },
+
+  { cat:"🎯 Misión/Visión/Valores", q:"¿Cuál es la misión de Bimbo según el material?",
+    opts:["Ser el líder mundial en panadería","Alimentar, deleitar y servir a nuestro mundo","Innovar en productos de calidad","Ofrecer los mejores precios del mercado"],
+    ans:1, exp:"La misión de Bimbo es 'Alimentar, deleitar y servir a nuestro mundo, al mismo tiempo que contribuimos a su sostenibilidad'." },
+
+  { cat:"🎯 Misión/Visión/Valores", q:"¿La misión representa un concepto...?",
+    opts:["Concreto y medible","Abstracto","Financiero","Tecnológico"],
+    ans:1, exp:"Según la tabla comparativa del material, la misión representa un concepto abstracto (el propósito central de la empresa)." },
+
+  { cat:"🎯 Misión/Visión/Valores", q:"¿Cuál es la misión de Google según el material?",
+    opts:["Conectar al mundo con internet","Ser el motor de búsqueda más importante","Organizar la información del mundo y hacerla accesible universalmente","Innovar en tecnología para todos"],
+    ans:2, exp:"La misión de Google es 'Organizar la información del mundo y hacerla accesible y útil de forma universal'." },
+
+  { cat:"🎯 Misión/Visión/Valores", q:"¿Qué distingue a la visión de los valores?",
+    opts:["La visión marca conducta; los valores marcan aspiraciones","La visión marca aspiraciones futuras; los valores marcan la conducta","Son lo mismo con distinto nombre","La visión es corta; los valores son largos"],
+    ans:1, exp:"La visión define adónde quiere llegar la empresa. Los valores definen cómo se comporta para lograrlo." },
+
+  { cat:"🎯 Misión/Visión/Valores", q:"¿Cuál es el primer paso para definir misión, visión y valores?",
+    opts:["Redactar la misión directamente","Elegir el nombre comercial","Tener claro qué actividad desempeña la empresa y a quién sirve","Definir la visión a 15 años"],
+    ans:2, exp:"Primero debes entender qué hace la empresa, qué ofrece a la sociedad y a qué público se dirige." },
+
+  // ESTRUCTURA LEGAL
+  { cat:"⚖️ Estructura Legal", q:"En la PROPIEDAD ÚNICA, ¿quién asume las deudas del negocio?",
+    opts:["Los empleados","El gobierno","El propietario único, con responsabilidad ilimitada","Los clientes y proveedores"],
+    ans:2, exp:"En propiedad única, el dueño tiene control total pero también asume personalmente todas las deudas y obligaciones." },
+
+  { cat:"⚖️ Estructura Legal", q:"¿Qué tipo de estructura legal se recomienda para pequeñas empresas que inician?",
+    opts:["Corporación C","Sociedad en comandita","Propiedad única","Matricial"],
+    ans:2, exp:"Para empresas pequeñas que inician se recomienda la propiedad única por su simplicidad y pocos requisitos de registro." },
+
+  { cat:"⚖️ Estructura Legal", q:"¿Cuál es la diferencia clave de una CORPORACIÓN vs. sus dueños?",
+    opts:["Los dueños pagan doble impuesto siempre","La corporación es una entidad separada; los dueños no responden por sus deudas","Los dueños no tienen derechos sobre la empresa","Las corporaciones no pagan impuestos"],
+    ans:1, exp:"En una corporación, la empresa es una entidad legal independiente de sus dueños, lo que protege el patrimonio personal." },
+
+  { cat:"⚖️ Estructura Legal", q:"¿Qué es una PERSONA MORAL?",
+    opts:["Una persona física con muy buena reputación","Conjunto de personas físicas unidas para un fin colectivo, con derechos y obligaciones jurídicas","Un empresario con más de 10 empleados","Un régimen fiscal exclusivo para bancos"],
+    ans:1, exp:"Una persona moral es una entidad creada por el derecho (empresa, asociación) que la ley reconoce con derechos y obligaciones." },
+
+  { cat:"⚖️ Estructura Legal", q:"¿Qué régimen aplica a personas físicas con ingresos menores a $3,500,000 anuales?",
+    opts:["Régimen de Arrendamiento","Corporación S","Régimen Simplificado de Confianza (RESICO)","Régimen de Plataformas Tecnológicas"],
+    ans:2, exp:"El RESICO aplica a personas físicas con actividades empresariales o profesionales cuyos ingresos no excedan $3.5 millones anuales." },
+
+  { cat:"⚖️ Estructura Legal", q:"¿Cuál es el riesgo de NO definir la estructura legal desde el inicio?",
+    opts:["Perder clientes potenciales","Que la empresa no pueda tener logo","Quedar expuesto a juicios laborales y problemas legales","No poder hacer publicidad"],
+    ans:2, exp:"Sin estructura legal, la empresa queda vulnerable ante juicios laborales y no tiene documentos que amparen su operación." },
+
+  { cat:"⚖️ Estructura Legal", q:"En el régimen de PLATAFORMAS TECNOLÓGICAS, ¿cuál es el límite de ingresos para pago definitivo?",
+    opts:["$500,000","$1,000,000","$300,000","$3,500,000"],
+    ans:2, exp:"Para que la retención de la plataforma sea pago definitivo, los ingresos no deben exceder $300,000 (incluyendo salarios e intereses)." },
+
+  // PROPIEDAD INTELECTUAL
+  { cat:"💡 Prop. Intelectual", q:"¿Cuántos años de vigencia tiene el registro de una MARCA en México?",
+    opts:["5 años","10 años renovables","20 años improrrogables","15 años"],
+    ans:1, exp:"El registro de marca tiene vigencia de 10 años y puede renovarse indefinidamente por períodos de la misma duración." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Cuántos años de vigencia tiene una PATENTE en México?",
+    opts:["10 años renovables","15 años","20 años improrrogables","25 años"],
+    ans:2, exp:"Una patente tiene vigencia de 20 años improrrogables a partir de la fecha de solicitud." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Cuál es la diferencia entre PATENTE y MODELO DE UTILIDAD?",
+    opts:["No hay diferencia, son lo mismo","La patente protege invenciones nuevas; el modelo de utilidad protege mejoras funcionales en objetos (menor complejidad)","La patente es para software; el modelo para hardware","El modelo dura más que la patente"],
+    ans:1, exp:"La patente protege invenciones completamente nuevas. El modelo de utilidad protege mejoras a objetos existentes y es de menor complejidad." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Ante qué institución se registra una marca en México?",
+    opts:["SAT","INDAUTOR","IMPI (Instituto Mexicano de la Propiedad Industrial)","Secretaría de Economía"],
+    ans:2, exp:"El IMPI (Instituto Mexicano de la Propiedad Industrial) es la institución que gestiona el registro de marcas y propiedad industrial en México." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Qué protegen los DERECHOS DE AUTOR?",
+    opts:["Solo libros publicados","Marcas e inventos industriales","Obras literarias, artísticas, musicales, audiovisuales, software y más","Solo películas y música"],
+    ans:2, exp:"Los derechos de autor protegen obras literarias, musicales, dramáticas, pictóricas, fotográficas, de software y más. Los gestiona INDAUTOR." },
+
+  { cat:"💡 Prop. Intelectual", q:"En un CONTRATO DE FRANQUICIA, ¿qué transmite el franquiciante?",
+    opts:["Solo el nombre del negocio","Marca, conocimientos técnicos y métodos operativos a cambio de pago","Los inmuebles del negocio","Los empleados capacitados"],
+    ans:1, exp:"El franquiciante transmite la marca, asistencia técnica y métodos operativos al franquiciatario a cambio de una remuneración económica." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Qué es un SECRETO INDUSTRIAL?",
+    opts:["Una patente pendiente de registro","Información confidencial con valor competitivo que se mantiene reservada","Un contrato de licencia no publicado","El nombre de un producto antes de lanzarlo"],
+    ans:1, exp:"Un secreto industrial es información confidencial (comercial o industrial) que da ventaja competitiva a quien la posee." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Cuál de estos NO se puede registrar como marca?",
+    opts:["Un sonido distintivo","Un holograma","El nombre genérico del producto (ej. 'agua' para agua)","Una forma tridimensional original"],
+    ans:2, exp:"No se pueden registrar como marca los nombres técnicos o genéricos de los productos que pretenden distinguir." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Qué es el contrato de LICENCIA en propiedad intelectual?",
+    opts:["Venta definitiva de los derechos al comprador","El licenciante permite usar sus derechos de PI al licenciatario a cambio de una regalía","Un acuerdo para compartir secretos industriales","Un contrato de trabajo especializado"],
+    ans:1, exp:"En la licencia, el titular (licenciante) concede el uso de sus derechos al licenciatario a cambio de una contraprestación (regalía)." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Qué son los DERECHOS DE OBTENTOR?",
+    opts:["Derechos de exportación de productos agrícolas","Protección de nuevas variedades vegetales obtenidas por mejoramiento genético","Registro de marcas para productos naturales","Permisos para usar tierras cultivables"],
+    ans:1, exp:"Los derechos de obtentor protegen nuevas variedades vegetales, con vigencia de 18 años para especies perennes y 15 para las demás." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Cuánto tarda aproximadamente el registro de una marca en el IMPI?",
+    opts:["1 mes","3 meses","7 meses","2 años"],
+    ans:2, exp:"El trámite de registro de marca ante el IMPI tarda aproximadamente siete meses." },
+
+  { cat:"💡 Prop. Intelectual", q:"La PROPIEDAD INDUSTRIAL es una rama de...",
+    opts:["El derecho laboral","La propiedad intelectual","El derecho fiscal","El derecho civil"],
+    ans:1, exp:"La propiedad industrial es una rama de la propiedad intelectual, específicamente orientada a proteger marcas, patentes, diseños y secretos comerciales." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Qué protege el CONVENIO DE CONFIDENCIALIDAD?",
+    opts:["El nombre comercial de la empresa","La información reservada y secretos industriales de la empresa","Los derechos de autor de los empleados","Las patentes en trámite"],
+    ans:1, exp:"El convenio de confidencialidad obliga a quien accede a info reservada a mantenerla en secreto, bajo pena de indemnizar daños." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Cuál es un DELITO en materia de propiedad industrial?",
+    opts:["Registrar una marca nueva","Solicitar una patente","Falsificar marcas protegidas con fines comerciales","Renovar el registro de una marca"],
+    ans:2, exp:"La falsificación de marcas protegidas con fines de especulación comercial es un delito previsto en la Ley de la Propiedad Industrial." },
+
+  { cat:"💡 Prop. Intelectual", q:"¿Qué modelo protege mejoras en objetos o herramientas con vigencia de 10 años?",
+    opts:["Patente de invención","Diseño industrial","Modelo de utilidad","Secreto industrial"],
+    ans:2, exp:"El modelo de utilidad protege mejoras funcionales en objetos/herramientas. Su vigencia es de 10 años improrrogables." },
+];
+
+// ══════════════════════════════════════
+//  GAME STATE
+// ══════════════════════════════════════
+let gameMode = 'normal';
+let questions = [];
+let currentQ = 0;
+let score = 0;
+let lives = 3;
+let correct = 0;
+let wrong = 0;
+let streak = 0;
+let maxStreak = 0;
+let timer = null;
+let timeLeft = 20;
+let answered = false;
+const LETTERS = ['A','B','C','D'];
+
+function selectMode(btn, mode) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  gameMode = mode;
+}
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function startGame() {
+  questions = shuffle(QUESTIONS).slice(0, 20);
+  currentQ = 0; score = 0; lives = 3; correct = 0; wrong = 0; streak = 0; maxStreak = 0;
+  showScreen('gameScreen');
+  renderLives();
+  loadQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.style.display = 'none'; });
+  const el = document.getElementById(id);
+  el.style.display = '';
+  el.classList.add('active');
+}
+
+function getTime() { return gameMode === 'rapido' ? 10 : gameMode === 'zen' ? 999 : 20; }
+
+function loadQuestion() {
+  answered = false;
+  clearInterval(timer);
+  const q = questions[currentQ];
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('qTotal').textContent = questions.length;
+  document.getElementById('catBadge').textContent = q.cat;
+  document.getElementById('questionBox').textContent = q.q;
+  document.getElementById('explanation').classList.remove('visible');
+  document.getElementById('btnNext').classList.remove('visible');
+
+  // Progress
+  document.getElementById('progressFill').style.width = ((currentQ / questions.length) * 100) + '%';
+
+  // Render options
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = `answer-btn opt-${i}`;
+    btn.innerHTML = `<span class="letter">${LETTERS[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, btn);
+    grid.appendChild(btn);
+  });
+
+  // Timer
+  if (gameMode !== 'zen') {
+    timeLeft = getTime();
+    const ring = document.getElementById('timerRing');
+    const num = document.getElementById('timerNum');
+    const circumference = 138;
+    num.textContent = timeLeft;
+    ring.style.stroke = 'var(--cyan)';
+    ring.style.strokeDashoffset = 0;
+    document.getElementById('timerWrap').style.display = '';
+    timer = setInterval(() => {
+      timeLeft--;
+      num.textContent = timeLeft;
+      ring.style.strokeDashoffset = circumference * (1 - timeLeft / getTime());
+      if (timeLeft <= 5) ring.style.stroke = '#ff1744';
+      else if (timeLeft <= 10) ring.style.stroke = '#ffeb3b';
+      if (timeLeft <= 0) { clearInterval(timer); timeUp(); }
+    }, 1000);
+  } else {
+    document.getElementById('timerWrap').style.display = 'none';
+  }
+}
+
+function timeUp() {
+  if (answered) return;
+  answered = true;
+  streak = 0;
+  wrong++;
+  loseLife();
+  revealAnswer(-1);
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+  const q = questions[currentQ];
+  const isCorrect = idx === q.ans;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    const timeBonus = gameMode !== 'zen' ? Math.floor(timeLeft * 10) : 0;
+    const pts = 100 + timeBonus;
+    score += pts;
+    correct++;
+    streak++;
+    if (streak > maxStreak) maxStreak = streak;
+    document.getElementById('scoreDisplay').textContent = score;
+    spawnParticles(btn);
+    if (streak >= 3) showStreak(streak);
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    wrong++;
+    loseLife();
+  }
+
+  revealAnswer(idx);
+}
+
+function revealAnswer(selectedIdx) {
+  const q = questions[currentQ];
+  const btns = document.querySelectorAll('.answer-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i !== selectedIdx) btn.classList.add('dimmed');
+  });
+  const exp = document.getElementById('explanation');
+  const isCorrect = selectedIdx === q.ans;
+  exp.innerHTML = `<strong>${isCorrect ? '✅ ¡Correcto!' : '❌ Incorrecto'}</strong> — ${q.exp}`;
+  exp.classList.add('visible');
+  document.getElementById('btnNext').classList.add('visible');
+}
+
+function loseLife() {
+  if (lives > 0) lives--;
+  renderLives();
+}
+
+function renderLives() {
+  const el = document.getElementById('livesDisplay');
+  el.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= lives ? ' lost' : '');
+    h.textContent = '❤️';
+    el.appendChild(h);
+  }
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length || lives <= 0) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showStreak(n) {
+  const msgs = { 3:'🔥 ¡Racha x3!', 4:'⚡ ¡Racha x4!', 5:'💥 ¡Racha x5!', 6:'🌟 ¡Imparable!' };
+  const banner = document.getElementById('streakBanner');
+  banner.textContent = msgs[n] || `🚀 ¡Racha x${n}!`;
+  banner.style.display = 'block';
+  setTimeout(() => { banner.style.display = 'none'; }, 2000);
+}
+
+function spawnParticles(btn) {
+  const rect = btn.getBoundingClientRect();
+  const colors = ['#00e676','#ffeb3b','#00e5ff','#e040fb','#ff6d00'];
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 10 + 6;
+    p.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${rect.left + rect.width/2 + (Math.random()-0.5)*100}px;
+      top:${rect.top + rect.height/2}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${0.8+Math.random()*0.8}s;
+      animation-delay:${Math.random()*0.2}s;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1800);
+  }
+}
+
+function confettiRain() {
+  const colors = ['#e040fb','#00e5ff','#ffeb3b','#00e676','#ff6d00','#fff'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${2+Math.random()*2}s;
+      animation-delay:${Math.random()*1.5}s;
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+function showResults() {
+  clearInterval(timer);
+  showScreen('resultScreen');
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  document.getElementById('resultScore').textContent = score.toLocaleString();
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rStreak').textContent = maxStreak;
+
+  let emoji, title, label;
+  if (pct >= 90) { emoji='🏆'; title='¡Sobresaliente!'; label='Calificación: 10'; confettiRain(); }
+  else if (pct >= 70) { emoji='🎯'; title='¡Muy bien!'; label='Calificación: 8-9'; }
+  else if (pct >= 50) { emoji='💪'; title='¡Sigue estudiando!'; label='Calificación: 6-7'; }
+  else { emoji='📚'; title='Necesitas repasar'; label='A estudiar más'; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultSub').textContent = `de ${total * 100 + total * getTime() * 10} pts posibles`;
+  document.getElementById('gradeLabel').textContent = label;
+
+  setTimeout(() => {
+    document.getElementById('gradeFill').style.width = pct + '%';
+  }, 300);
+}
+
+function goHome() {
+  clearInterval(timer);
+  showScreen('homeScreen');
+}
+
+// Init
+showScreen('homeScreen');
+</script>
+</body>
+</html>
